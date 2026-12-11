@@ -1,0 +1,9 @@
+version: 2
+
+sources:
+  - name: datacorp_csv
+    description: Vyčištěná data DataCorp přímo z CSV v repozitáři (bez kopie).
+    tables:
+      - name: datacorp_clean
+        config:
+          external_location: "read_csv('../../notebooks/datacorp_clean.csv', header=true)"

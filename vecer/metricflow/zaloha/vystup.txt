@@ -1,0 +1,118 @@
+
+$ dbt build
+11:10:43  Running with dbt=1.12.8
+11:10:43  Registered adapter: duckdb=1.11.1
+11:10:44  Found 2 models, 5 data tests, 1 source, 6 metrics, 514 macros, 1 semantic model
+11:10:44
+11:10:44  Concurrency: 1 threads (target='dev')
+11:10:44
+11:10:44  1 of 7 START sql table model main.metricflow_time_spine ........................ [RUN]
+11:10:44  1 of 7 OK created sql table model main.metricflow_time_spine ................... [OK in 0.06s]
+11:10:44  2 of 7 START sql table model main.zamestnanci .................................. [RUN]
+11:10:44  2 of 7 OK created sql table model main.zamestnanci ............................. [OK in 0.05s]
+11:10:44  3 of 7 START test accepted_values_zamestnanci_typ_uvazku__Pln____ste_n___DPP ... [RUN]
+11:10:44  3 of 7 PASS accepted_values_zamestnanci_typ_uvazku__Pln____ste_n___DPP ......... [PASS in 0.03s]
+11:10:44  4 of 7 START test not_null_zamestnanci_datum_nastupu ........................... [RUN]
+11:10:44  4 of 7 PASS not_null_zamestnanci_datum_nastupu ................................. [PASS in 0.01s]
+11:10:44  5 of 7 START test not_null_zamestnanci_employee_id ............................. [RUN]
+11:10:44  5 of 7 PASS not_null_zamestnanci_employee_id ................................... [PASS in 0.01s]
+11:10:44  6 of 7 START test not_null_zamestnanci_plat .................................... [RUN]
+11:10:44  6 of 7 PASS not_null_zamestnanci_plat .......................................... [PASS in 0.01s]
+11:10:44  7 of 7 START test unique_zamestnanci_employee_id ............................... [RUN]
+11:10:44  7 of 7 PASS unique_zamestnanci_employee_id ..................................... [PASS in 0.01s]
+11:10:44
+11:10:44  Finished running 2 table models, 5 data tests in 0 hours 0 minutes and 0.23 seconds (0.23s).
+11:10:44
+11:10:44  Completed successfully
+11:10:44
+11:10:44  Done. PASS=7 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=7
+
+$ mf validate-configs
+(To see warnings and future-errors, run again with flag `--show-all`)
+✔ 🎉 Successfully parsed manifest from dbt project
+✔ 🎉 Successfully validated the semantics of built manifest (ERRORS: 0, FUTURE_ERRORS: 0, WARNINGS: 0)
+✔ 🎉 Successfully validated semantic models against data warehouse (ERRORS: 0, FUTURE_ERRORS: 0, WARNINGS: 0)
+✔ 🎉 Successfully validated dimensions against data warehouse (ERRORS: 0, FUTURE_ERRORS: 0, WARNINGS: 0)
+✔ 🎉 Successfully validated entities against data warehouse (ERRORS: 0, FUTURE_ERRORS: 0, WARNINGS: 0)
+✔ 🎉 Successfully validated measures against data warehouse (ERRORS: 0, FUTURE_ERRORS: 0, WARNINGS: 0)
+✔ 🎉 Successfully validated metrics against data warehouse (ERRORS: 0, FUTURE_ERRORS: 0, WARNINGS: 0)
+
+$ mf list metrics
+✔ 🌱 We've found 6 metrics.
+The list below shows metrics in the format of "metric_name: list of available dimensions"
+• pocet_novacku: metric_time, zamestnanec__datum_nastupu, zamestnanec__je_novacek, zamestnanec__je_seniorni, zamestnanec__je_top_performer and 6 more
+• pocet_seniornich: metric_time, zamestnanec__datum_nastupu, zamestnanec__je_novacek, zamestnanec__je_seniorni, zamestnanec__je_top_performer and 6 more
+• pocet_top_performeru: metric_time, zamestnanec__datum_nastupu, zamestnanec__je_novacek, zamestnanec__je_seniorni, zamestnanec__je_top_performer and 6 more
+• pocet_zamestnancu: metric_time, zamestnanec__datum_nastupu, zamestnanec__je_novacek, zamestnanec__je_seniorni, zamestnanec__je_top_performer and 6 more
+• prumerny_plat: metric_time, zamestnanec__datum_nastupu, zamestnanec__je_novacek, zamestnanec__je_seniorni, zamestnanec__je_top_performer and 6 more
+• rocni_mzdove_naklady: metric_time, zamestnanec__datum_nastupu, zamestnanec__je_novacek, zamestnanec__je_seniorni, zamestnanec__je_top_performer and 6 more
+
+$ mf query --metrics prumerny_plat --group-by zamestnanec__oddeleni --order -prumerny_plat --decimals 0
+✔ Success 🦄 - query completed after 0.02 seconds
+zamestnanec__oddeleni      prumerny_plat
+-----------------------  ---------------
+Vývoj                              75922
+Finance                            68242
+Obchod                             64583
+Marketing                          54780
+HR                                 52218
+Podpora                            40442
+
+$ mf query --metrics prumerny_plat --group-by zamestnanec__oddeleni --order -prumerny_plat --explain
+✔ Success 🦄 - query completed after 0.01 seconds
+🔎 SQL (remove --explain to see data or add --show-dataflow-plan to see the generated dataflow plan):
+
+SELECT
+  zamestnanec__oddeleni
+  , AVG(prumerny_plat) AS prumerny_plat
+FROM (
+  SELECT
+    oddeleni AS zamestnanec__oddeleni
+    , typ_uvazku AS zamestnanec__typ_uvazku
+    , plat AS prumerny_plat
+  FROM "datacorp"."main"."zamestnanci" zamestnanci_src_10000
+) subq_2
+WHERE zamestnanec__typ_uvazku = 'Plný'
+GROUP BY
+  zamestnanec__oddeleni
+ORDER BY prumerny_plat DESC
+
+$ mf query --metrics pocet_zamestnancu,pocet_seniornich,pocet_top_performeru,pocet_novacku
+✔ Success 🦄 - query completed after 0.03 seconds
+  pocet_zamestnancu    pocet_seniornich    pocet_top_performeru    pocet_novacku
+-------------------  ------------------  ----------------------  ---------------
+                954                 399                     106               35
+
+$ mf query --metrics rocni_mzdove_naklady --group-by zamestnanec__oddeleni --order -rocni_mzdove_naklady
+✔ Success 🦄 - query completed after 0.02 seconds
+zamestnanec__oddeleni      rocni_mzdove_naklady
+-----------------------  ----------------------
+Vývoj                                 171180000
+Obchod                                131598000
+Podpora                               114684000
+Finance                               107094000
+Marketing                              89076000
+HR                                     57342000
+
+$ python check_metrics.py
+metrika               členění    skupin    celkem (gold)  výsledek
+pocet_zamestnancu     -               1           954.00  OK
+pocet_zamestnancu     oddeleni        6           954.00  OK
+pocet_zamestnancu     mesto          10           954.00  OK
+prumerny_plat         -               1        58,743.04  OK
+prumerny_plat         oddeleni        6        58,743.04  OK
+prumerny_plat         mesto          10        58,743.04  OK
+pocet_seniornich      -               1           399.00  OK
+pocet_seniornich      oddeleni        6           399.00  OK
+pocet_seniornich      mesto          10           399.00  OK
+pocet_top_performeru  -               1           106.00  OK
+pocet_top_performeru  oddeleni        6           106.00  OK
+pocet_top_performeru  mesto          10           106.00  OK
+rocni_mzdove_naklady  -               1   670,974,000.00  OK
+rocni_mzdove_naklady  oddeleni        6   670,974,000.00  OK
+rocni_mzdove_naklady  mesto          10   670,974,000.00  OK
+pocet_novacku         -               1            35.00  OK
+pocet_novacku         oddeleni        6            35.00  OK
+pocet_novacku         mesto          10            35.00  OK
+
+Všechny metriky sedí s ručním SQL.

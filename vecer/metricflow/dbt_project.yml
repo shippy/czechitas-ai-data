@@ -1,0 +1,11 @@
+name: datacorp
+version: "1.0.0"
+profile: datacorp
+model-paths: ["models"]
+
+flags:
+  send_anonymous_usage_stats: false
+
+models:
+  datacorp:
+    +materialized: table
