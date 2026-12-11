@@ -1,0 +1,11 @@
+datacorp:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: datacorp.duckdb
+      threads: 1
+      # DuckDB soubor smí mít otevřený jen jeden proces; souběžné dotazy (agent) to zkusí znovu.
+      retries:
+        connect_attempts: 10
+        retryable_exceptions: ["IOException"]

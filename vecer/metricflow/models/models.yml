@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: zamestnanci
+    description: Osoby v evidenci DataCorp, jeden řádek na osobu (včetně DPP).
+    columns:
+      - name: employee_id
+        data_tests: [unique, not_null]
+      - name: typ_uvazku
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["Plný", "Částečný", "DPP"]
+      - name: datum_nastupu
+        data_tests: [not_null]
+      - name: plat
+        data_tests: [not_null]
+
+  - name: metricflow_time_spine
+    description: Kalendář po dnech pro MetricFlow.
+    time_spine:
+      standard_granularity_column: date_day
+    columns:
+      - name: date_day
+        granularity: day

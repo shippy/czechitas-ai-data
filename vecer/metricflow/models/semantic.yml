@@ -1,0 +1,127 @@
+# Sémantická vrstva: definice z kontext.md jako kód.
+# Referenční datum všech definic: 31. 12. 2026.
+
+semantic_models:
+  - name: zamestnanci
+    description: Osoby v evidenci DataCorp (včetně DPP). Pozor, ne každý řádek je „zaměstnanec“.
+    model: ref('zamestnanci')
+    defaults:
+      agg_time_dimension: datum_nastupu
+
+    entities:
+      - name: zamestnanec
+        type: primary
+        expr: employee_id
+
+    dimensions:
+      - name: datum_nastupu
+        type: time
+        description: Datum nástupu.
+        type_params:
+          time_granularity: day
+      - name: oddeleni
+        type: categorical
+        description: "Oddělení: Podpora, Vývoj, Obchod, Marketing, Finance, HR."
+      - name: mesto
+        type: categorical
+        description: Město pracoviště, např. Praha nebo Brno.
+      - name: pozice
+        type: categorical
+        description: Pracovní pozice.
+      - name: vzdelani
+        type: categorical
+        description: "Vzdělání: SŠ, VŠ Bc., VŠ Mgr., VŠ PhD."
+      - name: typ_uvazku
+        type: categorical
+        description: "Typ úvazku: Plný, Částečný, DPP."
+      - name: je_zamestnanec
+        type: categorical
+        description: "Zaměstnanec = úvazek Plný nebo Částečný. DPP zaměstnanci nejsou."
+      - name: je_seniorni
+        type: categorical
+        description: "Seniorní = zaměstnanec s nástupem nejpozději 31. 12. 2021."
+        expr: je_zamestnanec and datum_nastupu <= date '2021-12-31'
+      - name: je_novacek
+        type: categorical
+        description: "Nováček = zaměstnanec s nástupem od 1. 1. 2025."
+        expr: je_zamestnanec and datum_nastupu >= date '2025-01-01'
+      - name: je_top_performer
+        type: categorical
+        description: "Top performer = hodnocení výkonu 5 (4 je „dobrý“, ne top)."
+        expr: hodnoceni_vykonu = 5
+
+    measures:
+      - name: pocet_osob
+        description: Počet řádků v evidenci (včetně DPP).
+        agg: count
+        expr: employee_id
+      - name: prumer_platu
+        description: Průměr měsíčního hrubého platu v Kč.
+        agg: average
+        expr: plat
+      - name: soucet_rocnich_platu
+        description: Součet měsíčních hrubých platů krát 12, v Kč.
+        agg: sum
+        expr: plat * 12
+
+metrics:
+  - name: pocet_zamestnancu
+    label: Počet zaměstnanců
+    description: >-
+      Počet zaměstnanců (headcount). Zaměstnanec = typ úvazku Plný nebo Částečný;
+      lidé na DPP se nepočítají.
+    type: simple
+    type_params:
+      measure: pocet_osob
+    filter: "{{ Dimension('zamestnanec__je_zamestnanec') }}"
+
+  - name: prumerny_plat
+    label: Průměrný plat (Kč/měsíc)
+    description: >-
+      Průměrný měsíční hrubý plat v Kč, počítaný POUZE z plných úvazků
+      (částečné úvazky ani DPP do průměru nevstupují).
+    type: simple
+    type_params:
+      measure: prumer_platu
+    filter: "{{ Dimension('zamestnanec__typ_uvazku') }} = 'Plný'"
+
+  - name: pocet_seniornich
+    label: Počet seniorních zaměstnanců
+    description: >-
+      Počet seniorních zaměstnanců: zaměstnanec (Plný nebo Částečný úvazek)
+      s datem nástupu nejpozději 31. 12. 2021, tedy alespoň 5 let k 31. 12. 2026.
+    type: simple
+    type_params:
+      measure: pocet_osob
+    filter: "{{ Dimension('zamestnanec__je_seniorni') }}"
+
+  - name: pocet_top_performeru
+    label: Počet top performerů
+    description: >-
+      Počet lidí s hodnocením výkonu 5 na škále 1 až 5 (4 je „dobrý“, ne top).
+      Počítá všechny typy úvazku včetně DPP; jen zaměstnance získáte filtrem
+      přes dimenzi zamestnanec__je_zamestnanec.
+    type: simple
+    type_params:
+      measure: pocet_osob
+    filter: "{{ Dimension('zamestnanec__je_top_performer') }}"
+
+  - name: rocni_mzdove_naklady
+    label: Roční mzdové náklady (Kč)
+    description: >-
+      Roční mzdové náklady v Kč: součet měsíčních hrubých platů krát 12,
+      pouze zaměstnanci (Plný nebo Částečný úvazek, bez DPP). Bez odvodů zaměstnavatele.
+    type: simple
+    type_params:
+      measure: soucet_rocnich_platu
+    filter: "{{ Dimension('zamestnanec__je_zamestnanec') }}"
+
+  - name: pocet_novacku
+    label: Počet nováčků
+    description: >-
+      Počet nováčků: zaměstnanec (Plný nebo Částečný úvazek) s datem nástupu
+      1. 1. 2025 nebo později.
+    type: simple
+    type_params:
+      measure: pocet_osob
+    filter: "{{ Dimension('zamestnanec__je_novacek') }}"
