@@ -4,7 +4,7 @@
 
 Před kurzem si projděte checklist ve složce [`precourse/`](precourse/README.md) — placený účet ChatGPT/Claude, desktopová aplikace, Google účet a krátký testovací úkol, kterým si ověříte, že vám všechno funguje.
 
-**Večerní workshop „AI a data“** (2 hodiny): notebooky a návod jsou ve složce [`vecer/`](vecer/README.md).
+**Večerní workshop „AI a data“** (2 hodiny): materiály jsou ve složce [`vecer/`](vecer/README.md).
 
 ### Datasety
 
