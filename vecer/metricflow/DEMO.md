@@ -1,6 +1,6 @@
 # Demo: sémantická vrstva (asi 8 minut)
 
-**Pointa:** v cvičení jste definice napsaly do `kontext.md` a doufaly, že je model dodrží.
+**Pointa:** v notebooku `02-synteticka-data-a-kontext.ipynb` jsou definice v `kontext.md` a doufáme, že je model dodrží.
 Tady jsou tytéž definice zapsané jako kód. SQL z nich skládá MetricFlow, a to pokaždé stejně.
 Agent si už nevymýšlí, co je „zaměstnanec“; jen vybírá metriku.
 

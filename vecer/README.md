@@ -1,20 +1,17 @@
 # Večerní workshop „AI a data“ (2 hodiny)
 
-Program večera 11. 12. 2026:
+Materiály z večera 11. 12. 2026:
 
 - **Společné cvičení:** Semilhotka, tj. starší úkol 3 kurzu ([Colab](https://colab.research.google.com/github/shippy/czechitas-ai-data/blob/89a7c3a45ac365774ed53248ee29400d2b8fbf2f/notebooks/assignment-03.ipynb), [řešení](https://github.com/shippy/czechitas-ai-data/blob/results/notebooks/assignment-03-solution.ipynb)).
-- **Demo 1:** `02-synteticka-data-a-kontext.ipynb`, část B (kontext rozhoduje).
-- **Demo 2:** sémantická vrstva v dbt MetricFlow, viz [`metricflow/DEMO.md`](metricflow/DEMO.md).
+- **Demo: kontext rozhoduje.** Model píše SQL na osm firemních otázek, nejdřív naslepo, potom s definicemi v `kontext.md`.
+- **Ukázka: sémantická vrstva.** Tytéž definice jako kód v dbt MetricFlow, viz [`metricflow/DEMO.md`](metricflow/DEMO.md).
 
-Notebook `01-obohaceni-dat.ipynb` a Snowflake worksheet jsou materiály navíc; na workshopu se neprocházejí.
-
-| Co | Délka | Otevřít |
-|---|---|---|
-| [`01-obohaceni-dat.ipynb`](01-obohaceni-dat.ipynb): Obohať a ochraň | ~35 min | [Colab](https://colab.research.google.com/github/shippy/czechitas-ai-data/blob/main/vecer/01-obohaceni-dat.ipynb) |
-| [`02-synteticka-data-a-kontext.ipynb`](02-synteticka-data-a-kontext.ipynb): Syntetické dvojče + kontext | ~35 min | [Colab](https://colab.research.google.com/github/shippy/czechitas-ai-data/blob/main/vecer/02-synteticka-data-a-kontext.ipynb) |
-| [`01-snowflake.sql`](01-snowflake.sql): první cvičení ve Snowsight (**neotestováno**) | volitelné | nahrát jako SQL worksheet |
-| [`kontext.md`](kontext.md): kostra firemních definic k doplnění | | |
-| [`reseni/kontext.md`](reseni/kontext.md): vzorové řešení (nejdřív to zkuste samy) | | |
+| Co | Otevřít |
+|---|---|
+| [`02-synteticka-data-a-kontext.ipynb`](02-synteticka-data-a-kontext.ipynb): kontext rozhoduje (~25 min) | [Colab](https://colab.research.google.com/github/shippy/czechitas-ai-data/blob/main/vecer/02-synteticka-data-a-kontext.ipynb) |
+| [`kontext.md`](kontext.md): kostra firemních definic k doplnění | |
+| [`reseni/kontext.md`](reseni/kontext.md): vzorové řešení (nejdřív to zkuste samy) | |
+| [`metricflow/`](metricflow/): definice jako metriky v dbt MetricFlow nad DuckDB | lokálně, viz `DEMO.md` |
 
 Placené předplatné ChatGPT ani Claude nepotřebujete. Stačí Google účet a OpenAI API klíč od lektora.
 Používá se model `gpt-6-luna` (konstanta `MODEL` nahoře v notebooku); jeden průchod notebookem stojí řádově centy nebo méně.
@@ -37,12 +34,12 @@ Klíč dejte do souboru `.env` v kořeni repozitáře (`OPENAI_API_KEY="..."`) a
 
 ```bash
 cd vecer
-uv run --with jupyter --with duckdb --with scikit-learn --with faker jupyter lab
+uv run --with jupyter --with duckdb jupyter lab
 ```
 
-Lokálně se data čtou z `../notebooks/` a druhý notebook bere definice ze souboru `kontext.md`.
+Lokálně se data čtou z `../notebooks/` a notebook bere definice ze souboru `kontext.md`.
 
 ## Pro lektora
 
 Zkouška bez klíče: `MOCK_LLM=1` před spuštěním Jupyteru. Odpovědi jsou pak **vymyšlené** a slouží
-jen k ověření, že notebooky doběhnou. Standardně je režim vypnutý.
+jen k ověření, že notebook doběhne. Standardně je režim vypnutý.
